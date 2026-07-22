@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "GameVerse"
+version = "1.0.0"
+id = "artifacts/gameverse"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21804
+
+[services.development]
+run = "pnpm --filter @workspace/gameverse run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gameverse", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/gameverse/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21804"
+BASE_PATH = "/"

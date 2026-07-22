@@ -3,13 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GameVerse API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: games
+    description: Game library operations
+  - name: categories
+    description: Game category operations
+  - name: favorites
+    description: User favorites operations
+  - name: recently-played
+    description: Recently played tracking
+  - name: stats
+    description: Platform statistics
+
 paths:
   /healthz:
     get:
@@ -24,6 +35,270 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /games:
+    get:
+      operationId: listGames
+      tags: [games]
+      summary: List all games
+      description: Returns a list of games, optionally filtered by category or platform
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: platform
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: featured
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Game"
+    post:
+      operationId: createGame
+      tags: [games]
+      summary: Add a new game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GameInput"
+      responses:
+        "201":
+          description: Game created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "400":
+          description: Invalid input
+
+  /games/featured:
+    get:
+      operationId: listFeaturedGames
+      tags: [games]
+      summary: List featured games for the hero slider
+      responses:
+        "200":
+          description: Featured games list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Game"
+
+  /games/{id}:
+    get:
+      operationId: getGame
+      tags: [games]
+      summary: Get a single game by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Game found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "404":
+          description: Game not found
+    patch:
+      operationId: updateGame
+      tags: [games]
+      summary: Update a game
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GameUpdate"
+      responses:
+        "200":
+          description: Game updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "404":
+          description: Game not found
+    delete:
+      operationId: deleteGame
+      tags: [games]
+      summary: Delete a game
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Game deleted
+        "404":
+          description: Game not found
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories with game counts
+      responses:
+        "200":
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List all favorited games
+      responses:
+        "200":
+          description: Favorite games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Game"
+
+  /favorites/{gameId}:
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add a game to favorites
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Added to favorites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoriteEntry"
+        "404":
+          description: Game not found
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a game from favorites
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed from favorites
+        "404":
+          description: Not in favorites
+
+  /recently-played:
+    get:
+      operationId: listRecentlyPlayed
+      tags: [recently-played]
+      summary: List recently played games (most recent first)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recently played games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentlyPlayedEntry"
+
+  /recently-played/{gameId}:
+    post:
+      operationId: recordPlay
+      tags: [recently-played]
+      summary: Record a game play session
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Play recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentlyPlayedEntry"
+        "404":
+          description: Game not found
+
+  /stats:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Get platform-wide statistics
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +309,140 @@ components:
       required:
         - status
 
+    Game:
+      type: object
+      required: [id, name, category, platform, description, coverUrl, runtimeType, status, isFeatured, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+        gameUrl:
+          type: ["string", "null"]
+        runtimeType:
+          type: string
+          description: "html5 | webgl | wasm | emulator-ps1 | emulator-nes | emulator-gba"
+        status:
+          type: string
+          description: "active | coming-soon | disabled"
+        isFeatured:
+          type: boolean
+        controls:
+          type: ["string", "null"]
+          description: JSON string describing controls
+        createdAt:
+          type: string
+        playCount:
+          type: integer
+
+    GameInput:
+      type: object
+      required: [name, category, platform, description, coverUrl, runtimeType]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+        gameUrl:
+          type: string
+        runtimeType:
+          type: string
+        status:
+          type: string
+        isFeatured:
+          type: boolean
+        controls:
+          type: string
+
+    GameUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+        gameUrl:
+          type: string
+        runtimeType:
+          type: string
+        status:
+          type: string
+        isFeatured:
+          type: boolean
+        controls:
+          type: string
+
+    Category:
+      type: object
+      required: [name, gameCount]
+      properties:
+        name:
+          type: string
+        gameCount:
+          type: integer
+        coverUrl:
+          type: ["string", "null"]
+
+    FavoriteEntry:
+      type: object
+      required: [gameId, createdAt]
+      properties:
+        gameId:
+          type: integer
+        createdAt:
+          type: string
+
+    RecentlyPlayedEntry:
+      type: object
+      required: [gameId, playedAt, game]
+      properties:
+        gameId:
+          type: integer
+        playedAt:
+          type: string
+        game:
+          $ref: "#/components/schemas/Game"
+
+    PlatformStats:
+      type: object
+      required: [totalGames, totalPlays, totalFavorites, categoryCounts]
+      properties:
+        totalGames:
+          type: integer
+        totalPlays:
+          type: integer
+        totalFavorites:
+          type: integer
+        categoryCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+
+    CategoryCount:
+      type: object
+      required: [category, count]
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
