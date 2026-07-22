@@ -28,13 +28,13 @@ export function HorizontalGameRow({ title, games, viewAllLink }: HorizontalGameR
   if (!games || games.length === 0) return null;
 
   return (
-    <section className="py-8 relative group">
-      <div className="px-6 md:px-12 mb-4 flex items-end justify-between">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-3">
+    <section className="py-4 md:py-8 relative group">
+      <div className="px-3 md:px-12 mb-3 flex items-end justify-between">
+        <h2 className="text-lg md:text-2xl font-bold tracking-tight text-foreground flex items-center gap-3">
           {title}
         </h2>
         {viewAllLink && (
-          <Link href={viewAllLink} className="text-sm font-medium text-primary hover:text-primary/80 flex items-center gap-1 transition-colors">
+          <Link href={viewAllLink} className="text-sm font-medium text-primary hover:text-primary/80 flex items-center gap-1 transition-colors shrink-0">
             See All <ChevronRight className="w-4 h-4" />
           </Link>
         )}
@@ -52,10 +52,10 @@ export function HorizontalGameRow({ title, games, viewAllLink }: HorizontalGameR
 
         <div 
           ref={scrollContainerRef}
-          className="flex gap-4 overflow-x-auto scrollbar-hide px-6 md:px-12 pb-4 snap-x snap-mandatory"
+          className="flex gap-3 overflow-x-auto scrollbar-hide px-3 md:px-12 pb-3 snap-x snap-mandatory"
         >
           {games.map(game => (
-            <div key={game.id} className="min-w-[240px] md:min-w-[280px] snap-start shrink-0">
+            <div key={game.id} className="w-[140px] sm:w-[200px] md:w-[240px] snap-start shrink-0">
               <GameCard game={game} aspectRatio="portrait" />
             </div>
           ))}
